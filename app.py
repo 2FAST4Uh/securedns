@@ -1,4 +1,4 @@
-"""LinkSentinel - URL security analyzer. Local-first Flask application."""
+"""SecureDNS - URL security analyzer. Local-first and Supabase-ready Flask application."""
 import os, re, ssl, socket, ipaddress, hashlib, sqlite3, json, secrets, time
 from datetime import datetime, timezone
 from functools import wraps
@@ -13,7 +13,7 @@ from cryptography import x509
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(BASE_DIR, '.env'))
-DB_PATH = os.environ.get('DATABASE_PATH', os.path.join(BASE_DIR, 'linksentinel.db'))
+DB_PATH = os.environ.get('DATABASE_PATH', os.path.join(BASE_DIR, 'securedns.db'))
 DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
 USE_POSTGRES = bool(DATABASE_URL)
 
@@ -132,7 +132,7 @@ def security_headers(response):
     response.headers.setdefault('X-Content-Type-Options', 'nosniff')
     response.headers.setdefault('X-Frame-Options', 'DENY')
     response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
-    response.headers.setdefault('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'")
+    response.headers.setdefault('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'")
     return response
 
 
@@ -248,7 +248,7 @@ def inspect_endpoint(host, ip, port, use_tls, request_target):
                 'public_key_type':type(pub).__name__.replace('PublicKey',''), 'public_key_bits':getattr(pub,'key_size',None)}
         target = request_target.encode('ascii','ignore')
         host_header = (f'[{host}]' if ':' in host else host).encode('ascii')
-        conn.sendall(b'HEAD ' + target + b' HTTP/1.1\r\nHost: ' + host_header + b'\r\nUser-Agent: LinkSentinel/2.2\r\nConnection: close\r\n\r\n')
+        conn.sendall(b'HEAD ' + target + b' HTTP/1.1\r\nHost: ' + host_header + b'\r\nUser-Agent: SecureDNS/2.3\r\nConnection: close\r\n\r\n')
         stream = conn.makefile('rb'); result['status'] = stream.readline(4096).decode('latin-1','replace').strip()
         for _ in range(80):
             line = stream.readline(8192)
@@ -451,7 +451,7 @@ def pdf_report(scan_id):
     doc.build(story); response=make_response(buf.getvalue()); response.headers['Content-Type']='application/pdf'; response.headers['Content-Disposition']=f'attachment; filename=SecureDNS_Report_{scan_id}.pdf'; return response
 
 @app.route('/health')
-def health(): return {'status':'ok','app':'LinkSentinel','version':'2.3-supabase'}
+def health(): return {'status':'ok','app':'SecureDNS','version':'2.3-supabase'}
 
 @app.errorhandler(400)
 def bad_request(error): return render_template('error.html',code=400,message=getattr(error,'description','Bad request')),400

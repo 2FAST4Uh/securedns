@@ -3,7 +3,8 @@ __pycache__/
 .venv/
 venv/
 .env
-linksentinel.db
+securedns.db
 instance/
 .pytest_cache/
 *.db
+graphify-out/

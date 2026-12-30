@@ -1,4 +1,4 @@
-"""One-time copy of LinkSentinel SQLite users/scans into Supabase PostgreSQL.
+"""One-time copy of SecureDNS SQLite users/scans into Supabase PostgreSQL.
 Run from the project root with DATABASE_URL set in .env.
 """
 import os
@@ -8,7 +8,7 @@ import psycopg
 
 load_dotenv()
 url = os.environ.get('DATABASE_URL', '').strip()
-sqlite_path = os.environ.get('DATABASE_PATH', 'linksentinel.db')
+sqlite_path = os.environ.get('DATABASE_PATH', 'securedns.db')
 if not url:
     raise SystemExit('DATABASE_URL is missing. Set it in .env first.')
 if not os.path.exists(sqlite_path):

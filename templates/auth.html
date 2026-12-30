@@ -1,1 +1,43 @@
-{% extends 'base.html' %}{% block title %}{{ 'Create account' if mode=='register' else 'Sign in' }} · SecureDNS{% endblock %}{% block content %}<section class="auth-card"><div class="eyebrow">LOCAL ANALYSIS ENGINE</div><h1>{{ 'Create your account' if mode=='register' else 'Welcome back' }}</h1><p class="muted">{{ 'Create an account to keep your scan history private.' if mode=='register' else 'Sign in to access your URL security workspace.' }}</p><form method="post" class="stack"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% if mode=='register' %}<label>Username<input name="username" minlength="3" maxlength="40" required autocomplete="username"></label><label>Email<input type="email" name="email" required autocomplete="email"></label>{% else %}<label>Username or email<input name="identity" required autocomplete="username"></label>{% endif %}<label>Password<input type="password" name="password" minlength="{{ 10 if mode=='register' else 1 }}" required autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}"></label><button class="primary">{{ 'Create account' if mode=='register' else 'Sign in' }} ↗</button></form><p class="muted">{% if mode=='register' %}Already registered? <a href="{{ url_for('login') }}">Sign in</a>{% else %}New to SecureDNS? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Sign in' }} &middot; SecureDNS{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <section class="auth-card">
+    <div class="kicker">Access Control</div>
+    <h1>{{ 'Create your account' if mode == 'register' else 'Sign in to SecureDNS' }}</h1>
+    <p>{{ 'Keep your URL inspection dossiers and scan history private to your account.' if mode == 'register' else 'Enter your credentials to access the scanner and analytics ledger.' }}</p>
+
+    <form method="post" class="stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      {% if mode == 'register' %}
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" minlength="3" maxlength="40" required autocomplete="username" placeholder="j.doe">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" name="email" required autocomplete="email" placeholder="you@domain.com">
+        </div>
+      {% else %}
+        <div class="field">
+          <label for="identity">Username or email</label>
+          <input id="identity" name="identity" required autocomplete="username" placeholder="you@domain.com">
+        </div>
+      {% endif %}
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" minlength="{{ 10 if mode == 'register' else 1 }}" required autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" placeholder="{{ 'Minimum 10 characters' if mode == 'register' else 'Your password' }}">
+      </div>
+      <button type="submit" class="btn btn-primary">{{ 'Create account' if mode == 'register' else 'Sign in' }}</button>
+    </form>
+
+    <div class="auth-switch">
+      {% if mode == 'register' %}
+        Already registered? <a href="{{ url_for('login') }}">Sign in</a>
+      {% else %}
+        Need an account? <a href="{{ url_for('register') }}">Create an account</a>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

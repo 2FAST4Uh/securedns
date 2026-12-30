@@ -1,1 +1,100 @@
-{% extends 'base.html' %}{% block title %}Analytics · SecureDNS{% endblock %}{% block content %}<header class="page-head"><div class="eyebrow">SCAN INTELLIGENCE</div><h1>Analytics dashboard</h1><p class="muted">A summary of scans saved to your account.</p></header><section class="stats-grid"><div class="stat"><span>Total scans</span><strong>{{ total }}</strong></div><div class="stat"><span>Average risk score</span><strong>{{ avg }}<small>/100</small></strong></div><div class="stat"><span>Low risk</span><strong>{{ counts['LOW RISK'] }}</strong></div><div class="stat"><span>Suspicious + high risk</span><strong>{{ counts['SUSPICIOUS']+counts['HIGH RISK'] }}</strong></div></section><div class="dashboard-grid"><section class="panel analytics"><h2>Risk distribution</h2>{% for label,color in [('LOW RISK','green'),('SUSPICIOUS','amber'),('HIGH RISK','red')] %}<div class="bar-label"><span>{{ label }}</span><b>{{ counts[label] }} · {{ ((counts[label]/total)*100)|round|int if total else 0 }}%</b></div><div class="bar-track"><div class="bar {{ color }}" style="width:{{ ((counts[label]/total)*100) if total else 0 }}%"></div></div>{% endfor %}<p class="muted small">Repeated scans are counted separately.</p></section><section class="panel analytics"><h2>Last 7 days</h2><div class="trend-bars">{% for item in trend %}<div class="trend-col"><span>{{ item.count }}</span><div class="trend-track"><div class="trend-fill" style="height:{{ (item.count / trend_max)*100 }}%"></div></div><small>{{ item.day }}</small></div>{% endfor %}</div><p class="muted small">Daily scan volume in UTC.</p></section></div><section class="panel analytics"><h2>Most scanned hosts</h2>{% if top_hosts %}{% for host,count in top_hosts %}<div class="bar-label"><span>{{ host }}</span><b>{{ count }} scans</b></div>{% endfor %}{% else %}<p class="muted">No hosts scanned yet.</p>{% endif %}</section><section class="history"><div class="history-title"><h2>Recent scan activity</h2><a href="{{ url_for('home') }}">New scan ↗</a></div>{% for row in recent %}<div class="history-row"><div><b>{{ row['url'] }}</b><small>{{ row['scanned_at'][:19].replace('T',' ') }} UTC</small></div><span class="history-score">{{ row['risk_score'] }}/100</span><strong>{{ row['verdict'] }}</strong><a href="{{ url_for('pdf_report',scan_id=row['id']) }}">PDF</a></div>{% else %}<p class="empty">No scans yet. Run your first scan to populate analytics.</p>{% endfor %}</section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Dashboard &middot; SecureDNS{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="kicker">Scan Intelligence</div>
+  <h1>Analytics dashboard</h1>
+  <p>Summary of URL inspections and risk verdicts saved to your account.</p>
+</header>
+
+<section class="stats-grid">
+  <div class="stat">
+    <span class="stat-label">Total scans</span>
+    <strong class="stat-value">{{ total }}</strong>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Average risk</span>
+    <strong class="stat-value">{{ avg }}<small>/100</small></strong>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Low risk</span>
+    <strong class="stat-value">{{ counts['LOW RISK'] }}</strong>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Flagged</span>
+    <strong class="stat-value">{{ counts['SUSPICIOUS'] + counts['HIGH RISK'] }}</strong>
+  </div>
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel">
+    <h2>Risk distribution</h2>
+    {% for label, color in [('LOW RISK', 'green'), ('SUSPICIOUS', 'amber'), ('HIGH RISK', 'red')] %}
+      <div class="dist-item">
+        <div class="bar-label">
+          <span>{{ label }}</span>
+          <b>{{ counts[label] }} &middot; {{ ((counts[label] / total) * 100)|round|int if total else 0 }}%</b>
+        </div>
+        <div class="bar-track">
+          <div class="bar {{ color }}" style="width: {{ ((counts[label] / total) * 100) if total else 0 }}%"></div>
+        </div>
+      </div>
+    {% endfor %}
+    <p class="panel-note">Repeated scans of the same URL are counted separately.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Last 7 days</h2>
+    <div class="trend-bars">
+      {% for item in trend %}
+        <div class="trend-col">
+          <span class="trend-count">{{ item.count }}</span>
+          <div class="trend-track">
+            <div class="trend-fill" style="height: {{ (item.count / trend_max) * 100 }}%"></div>
+          </div>
+          <small class="trend-day">{{ item.day }}</small>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="panel-note">Daily scan volume in UTC.</p>
+  </section>
+</div>
+
+<section class="panel hosts-panel">
+  <h2>Most scanned hosts</h2>
+  {% if top_hosts %}
+    {% for host, count in top_hosts %}
+      <div class="host-row">
+        <span>{{ host }}</span>
+        <b>{{ count }} {{ 'scan' if count == 1 else 'scans' }}</b>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="panel-note">No hosts scanned yet.</p>
+  {% endif %}
+</section>
+
+<section class="ledger">
+  <div class="ledger-head">
+    <div>
+      <div class="kicker">Activity Log</div>
+      <h2>Recent scan activity</h2>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('home') }}">New scan</a>
+  </div>
+  {% for row in recent %}
+    {% set row_class = 'low' if row['verdict'] == 'LOW RISK' else ('mid' if row['verdict'] == 'SUSPICIOUS' else 'high') %}
+    <div class="history-row">
+      <div class="history-url">
+        <b>{{ row['url'] }}</b>
+        <small>{{ row['scanned_at'][:19].replace('T', ' ') }} UTC</small>
+      </div>
+      <span class="history-score">{{ row['risk_score'] }}/100</span>
+      <span class="history-verdict"><span class="badge badge-{{ row_class }}">{{ row['verdict'] }}</span></span>
+      <a class="history-pdf" href="{{ url_for('pdf_report', scan_id=row['id']) }}">PDF</a>
+    </div>
+  {% else %}
+    <p class="empty-state">No scans yet. Run your first scan to populate analytics.</p>
+  {% endfor %}
+</section>
+{% endblock %}

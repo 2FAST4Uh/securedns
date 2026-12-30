@@ -1,11 +1,11 @@
-"""Offline smoke tests for core LinkSentinel validation and scoring."""
+"""Offline smoke tests for core SecureDNS validation and scoring."""
 import os, tempfile, unittest
 
 TMP = tempfile.NamedTemporaryFile(delete=False); TMP.close()
 os.environ['DATABASE_PATH'] = TMP.name
 from app import app, normalize_url, url_heuristics, public_ip
 
-class LinkSentinelTests(unittest.TestCase):
+class SecureDNSTests(unittest.TestCase):
     def test_default_https(self):
         self.assertEqual(normalize_url('example.com')[0], 'https://example.com/')
     def test_reject_javascript(self):

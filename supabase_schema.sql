@@ -1,4 +1,4 @@
--- LinkSentinel Supabase PostgreSQL schema
+-- SecureDNS Supabase PostgreSQL schema
 -- The Flask application creates these tables automatically on startup.
 -- Run manually only if you prefer creating the schema in Supabase SQL Editor.
 

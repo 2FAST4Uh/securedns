@@ -1,1 +1,14 @@
-{% extends 'base.html' %}{% block content %}<section class="auth-card"><div class="eyebrow">SecureDNS</div><h1>Error {{ code }}</h1><p>{{ message }}</p><a class="primary" href="{{ url_for('home') }}">Return to scanner</a></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Error {{ code }} &middot; SecureDNS{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <section class="auth-card">
+    <div class="kicker">HTTP {{ code }}</div>
+    <h1>Request could not be completed</h1>
+    <p>{{ message }}</p>
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('home') }}">Return to scanner</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
