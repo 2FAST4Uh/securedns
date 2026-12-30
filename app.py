@@ -345,8 +345,9 @@ def save_scan(user_id, report):
         return cur.lastrowid
 
 @app.route('/')
-@login_required
 def home():
+    if not session.get('user_id'):
+        return render_template('landing.html')
     with connect_db() as con:
         history = con.execute('SELECT id,scanned_at,url,risk_score,verdict FROM scans WHERE user_id=? ORDER BY id DESC LIMIT 8',(session['user_id'],)).fetchall()
     return render_template('index.html',history=history)

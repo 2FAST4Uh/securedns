@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}SecureDNS &middot; Forensic URL &amp; Network Intelligence{% endblock %}
+{% block content %}
+<section class="landing-hero">
+  <div class="landing-copy">
+    <div class="kicker">Network Security &middot; Forensic URL Analyzer</div>
+    <h1>Know what a link hides.<br><em>Before you open it.</em></h1>
+    <p class="landing-lead">SecureDNS inspects URL structure, DNS answers, TLS certificate chains, HTTP security headers, redirect behavior, and optional URLhaus threat intelligence &mdash; producing a scored, exportable security dossier without ever following redirects.</p>
+    <div class="landing-cta">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}">Create free account</a>
+      <a class="btn btn-secondary btn-lg" href="{{ url_for('login') }}">Sign in</a>
+    </div>
+    <p class="landing-note">Heuristic analysis &middot; Private per-account scan ledger &middot; PDF dossier export</p>
+  </div>
+
+  <aside class="sample-dossier" aria-label="Illustrative sample scan dossier">
+    <div class="sample-head">
+      <div>
+        <span class="sample-tag">Illustrative Sample</span>
+        <div class="sample-url">https://verify-account.example.test/login</div>
+      </div>
+      <div class="sample-score">
+        <span class="score-value mid">48<small>/100</small></span>
+      </div>
+    </div>
+    <div class="sample-verdict">
+      <span class="badge badge-mid">SUSPICIOUS</span>
+      <span class="mono small muted">4 findings &middot; TLS verified</span>
+    </div>
+    <ul class="sample-list">
+      <li>
+        <span class="finding-marker warning" aria-hidden="true"></span>
+        <span>Potentially sensitive URL wording</span>
+        <b class="finding-pts">+10 pts</b>
+      </li>
+      <li>
+        <span class="finding-marker info" aria-hidden="true"></span>
+        <span>HSTS header missing</span>
+        <b class="finding-pts">+5 pts</b>
+      </li>
+      <li>
+        <span class="finding-marker warning" aria-hidden="true"></span>
+        <span>Redirect changes hostname</span>
+        <b class="finding-pts">+8 pts</b>
+      </li>
+      <li>
+        <span class="finding-marker good" aria-hidden="true"></span>
+        <span>TLS certificate validated</span>
+        <b class="mono small muted">OK</b>
+      </li>
+    </ul>
+  </aside>
+</section>
+
+<section class="landing-metrics" aria-label="Platform capabilities">
+  <div class="metric-cell">
+    <strong>6</strong>
+    <span>Security headers audited per response</span>
+  </div>
+  <div class="metric-cell">
+    <strong>80 / 443</strong>
+    <span>Restricted to standard HTTP &amp; HTTPS ports</span>
+  </div>
+  <div class="metric-cell">
+    <strong>Fail-closed</strong>
+    <span>Blocks private, loopback &amp; reserved DNS IPs</span>
+  </div>
+  <div class="metric-cell">
+    <strong>PDF</strong>
+    <span>Exportable A4 forensic scan reports</span>
+  </div>
+</section>
+
+<section class="landing-section">
+  <div class="landing-section-head">
+    <div class="kicker">Inspection Pipeline</div>
+    <h2>How every scan is evaluated</h2>
+  </div>
+  <div class="feature-grid landing-features">
+    <div class="feature">
+      <span class="feature-num">01</span>
+      <h3>URL normalization &amp; heuristics</h3>
+      <p>Rejects unsafe schemes, embedded credentials, and non-standard ports. Flags punycode look-alikes, raw IP hosts, long URLs, sensitive phrasing, encoding tricks, and executable extensions.</p>
+    </div>
+    <div class="feature">
+      <span class="feature-num">02</span>
+      <h3>SSRF-guarded DNS &amp; TLS</h3>
+      <p>Resolves hostnames and stops immediately if any returned address is non-public. Connects directly to the validated IP and inspects X.509 issuer, expiry, signature hash, key bits, and SHA-256 fingerprint.</p>
+    </div>
+    <div class="feature">
+      <span class="feature-num">03</span>
+      <h3>Headers, redirects &amp; threat intel</h3>
+      <p>Checks HSTS, CSP, framing, MIME-sniffing, referrer, and permissions policies. Reports cross-host or HTTPS-to-HTTP downgrade redirects without following them, plus optional URLhaus lookups.</p>
+    </div>
+  </div>
+</section>
+
+<section class="landing-bottom">
+  <div>
+    <div class="kicker">Get Started</div>
+    <h2>Ready to inspect your first link?</h2>
+    <p class="muted">Create an account to save scan dossiers, track 7-day risk trends, and export PDF reports.</p>
+  </div>
+  <div class="landing-cta">
+    <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}">Get started</a>
+    <a class="btn btn-secondary btn-lg" href="{{ url_for('login') }}">Sign in</a>
+  </div>
+</section>
+{% endblock %}

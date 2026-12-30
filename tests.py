@@ -29,5 +29,12 @@ class SecureDNSTests(unittest.TestCase):
     def test_health(self):
         with app.test_client() as c:
             self.assertEqual(c.get('/health').status_code, 200)
+    def test_landing_page_public(self):
+        with app.test_client() as c:
+            r = c.get('/')
+            self.assertEqual(r.status_code, 200)
+            body = r.get_data(as_text=True)
+            self.assertIn('Know what a link hides', body)
+            self.assertIn('theme.js', body)
 
 if __name__ == '__main__': unittest.main(verbosity=2)
