@@ -13,7 +13,8 @@ from cryptography import x509
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(BASE_DIR, '.env'))
-DB_PATH = os.environ.get('DATABASE_PATH', os.path.join(BASE_DIR, 'securedns.db'))
+_default_db = '/tmp/securedns.db' if os.environ.get('VERCEL') else os.path.join(BASE_DIR, 'securedns.db')
+DB_PATH = os.environ.get('DATABASE_PATH', _default_db)
 DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
 USE_POSTGRES = bool(DATABASE_URL)
 
